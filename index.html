@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生日快乐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(ellipse at 50% 0%,#3a2266,transparent 60%),#0a0618;
+font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px;overflow-x:hidden}
+.card{width:min(420px,100%);background:linear-gradient(170deg,#fffdfb,#fdf1f7);
+border-radius:24px;padding:32px 24px;text-align:center;
+box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(240,200,120,.45);
+opacity:0;transform:scale(.9);transition:.7s cubic-bezier(.2,.9,.3,1.2)}
+.card.show{opacity:1;transform:scale(1)}
+.name{font-size:1.9rem;font-weight:800;letter-spacing:2px;
+background:linear-gradient(120deg,#c8892a,#f3cd5e,#c8892a);
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.title{font-size:1.1rem;color:#e9558f;letter-spacing:6px;margin-top:4px}
+.cake{width:200px;margin:18px auto 8px;cursor:pointer;transition:.3s}
+.cake:hover{transform:scale(1.04)}
+.flame{transform-box:fill-box;transform-origin:50% 90%;animation:flicker .8s infinite alternate}
+@keyframes flicker{from{transform:scale(1) rotate(-3deg)}to{transform:scale(.85,1.15) rotate(3deg)}}
+.blown .flame{animation:none;opacity:0;transition:.5s}
+.tip{font-size:.82rem;color:#a48fbd;letter-spacing:1px}
+.tip.done{color:#e9558f}
+.msg{font-size:.95rem;line-height:1.9;color:#5f4d73;margin-top:6px;opacity:0;animation:in .8s forwards}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sign{font-size:.85rem;color:#b09ac0;text-align:right;margin-top:10px;opacity:0;transition:.8s}
+.sign.show{opacity:1}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+#mu{position:fixed;top:16px;right:16px;z-index:60;width:42px;height:42px;border-radius:50%;
+border:1px solid rgba(255,215,150,.45);background:rgba(255,255,255,.08);color:#ffd77a;
+font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#mu.on{color:#fff;background:rgba(255,215,122,.28);box-shadow:0 0 18px rgba(255,215,122,.5)}
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h1 class="name">亲爱的你</h1>
+  <h2 class="title">生日快乐</h2>
+
+  <svg class="cake" id="cake" viewBox="0 0 240 200">
+    <defs>
+      <linearGradient id="a" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffeac6"/><stop offset="1" stop-color="#e2a25c"/>
+      </linearGradient>
+      <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffc9e0"/><stop offset="1" stop-color="#f0709f"/>
+      </linearGradient>
+      <radialGradient id="f">
+        <stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd34d"/>
+        <stop offset="1" stop-color="#ff7a1a"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="120" cy="184" rx="100" ry="12" fill="#fff"/>
+    <rect x="32" y="128" width="176" height="60" rx="10" fill="url(#a)"/>
+    <rect x="29" y="122" width="182" height="18" rx="9" fill="url(#b)"/>
+    <rect x="58" y="80" width="124" height="46" rx="10" fill="url(#a)"/>
+    <rect x="55" y="74" width="130" height="16" rx="8" fill="url(#b)"/>
+    <g>
+      <rect x="100" y="36" width="8" height="40" rx="4" fill="#fff"/>
+      <ellipse class="flame" cx="104" cy="24" rx="6" ry="11" fill="url(#f)"/>
+    </g>
+    <g>
+      <rect x="116" y="36" width="8" height="40" rx="4" fill="#fff"/>
+      <ellipse class="flame" cx="120" cy="24" rx="6" ry="11" fill="url(#f)" style="animation-delay:.15s"/>
+    </g>
+    <g>
+      <rect x="132" y="36" width="8" height="40" rx="4" fill="#fff"/>
+      <ellipse class="flame" cx="136" cy="24" rx="6" ry="11" fill="url(#f)" style="animation-delay:.3s"/>
+    </g>
+  </svg>
+
+  <p class="tip" id="tip">点一下蛋糕，吹灭蜡烛许个愿 🕯</p>
+  <div id="msgs"></div>
+  <p class="sign" id="sign">—— 永远爱你的我</p>
+</div>
+
+<canvas id="cf"></canvas>
+<button id="mu">♪</button>
+
+<script>
+const DATA={
+  name:'亲爱的你',
+  title:'生日快乐',
+  msgs:[
+    '愿你往后的每一天，都有小确幸悄悄降临。',
+    '愿你被世界温柔以待，也始终有勇气去爱。',
+    '生日快乐，我最珍贵的人 🎂'
+  ],
+  sign:'—— 永远爱你的我'
+};
+
+document.querySelector('.name').textContent=DATA.name;
+document.querySelector('.title').textContent=DATA.title;
+document.getElementById('sign').textContent=DATA.sign;
+
+/* 卡片入场 */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('card').classList.add('show'),150));
+
+/* 彩带 */
+const cv=document.getElementById('cf'),cx=cv.getContext('2d');
+let W,H,P=[];
+const C=['#ff5f8f','#ffd166','#7bdff2','#b8f2a0','#c9a0ff','#ff9f6e','#fff','#ffb3d9'];
+function rs(){W=innerWidth;H=innerHeight;cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(2,0,0,2,0,0)}
+rs();addEventListener('resize',rs);
+function add(x,y,vx,vy,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=2+Math.random()*9;
+P.push({x,y,vx:Math.cos(a)*s+vx,vy:Math.sin(a)*s+vy-3,g:.25,w:5+Math.random()*7,h:7+Math.random()*9,
+c:C[Math.random()*C.length|0],r:Math.random()*6.28,vr:(Math.random()-.5)*.3,l:1,d:.008})}}
+function loop(){cx.clearRect(0,0,W,H);
+if(Math.random()<.08&&P.length<250)P.push({x:Math.random()*W,y:-20,vx:(Math.random()-.5),vy:1+Math.random()*1.5,
+g:.02,w:5+Math.random()*6,h:7+Math.random()*8,c:C[Math.random()*C.length|0],r:0,vr:(Math.random()-.5)*.12,l:1,d:.0022});
+for(let i=P.length-1;i>=0;i--){const p=P[i];p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=p.d;
+if(p.y>H+60||p.l<=0){P.splice(i,1);continue}
+cx.save();cx.globalAlpha=Math.min(1,p.l);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}
+requestAnimationFrame(loop)}
+loop();
+
+/* 音乐 */
+let ac=null,tm=null;
+const F={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const M=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2]];
+const B=.52;
+function note(f,t,d){const o=ac.createOscillator(),g=ac.createGain();
+o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);
+g.gain.exponentialRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d*.9);
+o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
+function play(){const t0=ac.currentTime+.1;let t=t0;
+M.forEach(([n,b])=>{note(F[n],t,b*B);t+=b*B});
+tm=setTimeout(play,(t-t0)*1000)}
+function start(){if(ac)return;ac=new(window.AudioContext||webkitAudioContext)();
+if(ac.state==='suspended')ac.resume();play()}
+function stop(){clearTimeout(tm);if(ac){try{ac.close()}catch(e){}ac=null}}
+const mu=document.getElementById('mu');
+mu.onclick=()=>{if(ac){stop();mu.classList.remove('on')}else{start();mu.classList.add('on')}};
+
+/* 吹蜡烛 */
+const cake=document.getElementById('cake'),tip=document.getElementById('tip'),msgs=document.getElementById('msgs');
+cake.onclick=()=>{
+if(cake.classList.contains('blown'))return;
+cake.classList.add('blown');
+start();mu.classList.add('on');
+const r=cake.getBoundingClientRect();
+setTimeout(()=>add(r.left+r.width/2,r.top+r.height/3,0,0,140),200);
+tip.textContent='愿望已经悄悄许下啦 ✨';tip.classList.add('done');
+DATA.msgs.forEach((m,i)=>{const p=document.createElement('p');
+p.className='msg';p.textContent=m;p.style.animationDelay=(.3+i*.55)+'s';msgs.appendChild(p)});
+setTimeout(()=>document.getElementById('sign').classList.add('show'),400+DATA.msgs.length*550)};
+</script>
+</body>
+</html>
